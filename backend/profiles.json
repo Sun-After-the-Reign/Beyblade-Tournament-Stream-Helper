@@ -1,0 +1,72 @@
+{
+  "Chad Light": {
+    "name": "Chad Light",
+    "deck": [
+      {
+        "blade": "Samurai Calibur",
+        "ratchet": "1-60",
+        "bit": "Elevate",
+        "lock_chip": "",
+        "assist_blade": "",
+        "over_blade": "",
+        "metal_blade": ""
+      },
+      {
+        "blade": "Flo",
+        "ratchet": "9-60",
+        "bit": "Unite",
+        "lock_chip": "Sol",
+        "assist_blade": "Heavy",
+        "over_blade": "Flow",
+        "metal_blade": "Rage"
+      },
+      {
+        "blade": "Tyranno Beat",
+        "ratchet": "1-70",
+        "bit": "Rush",
+        "lock_chip": "",
+        "assist_blade": "",
+        "over_blade": "",
+        "metal_blade": ""
+      }
+    ]
+  },
+  "Xeco": {
+    "name": "Xeco",
+    "deck": [
+      {
+        "blade": "Shark Scale",
+        "ratchet": "1-70",
+        "bit": "Low Rush",
+        "lock_chip": "",
+        "assist_blade": "",
+        "over_blade": "",
+        "metal_blade": ""
+      },
+      {
+        "blade": "Bullet Griffon",
+        "ratchet": "",
+        "bit": "Disc Ball",
+        "lock_chip": "",
+        "assist_blade": "",
+        "over_blade": "",
+        "metal_blade": ""
+      },
+      {
+        "blade": "Blast",
+        "ratchet": "9-60",
+        "bit": "Hexa",
+        "lock_chip": "Valkyrie",
+        "assist_blade": "Wheel",
+        "over_blade": "",
+        "metal_blade": ""
+      }
+    ]
+  },
+  "Lydou": {
+    "name": "Lydou"
+  },
+  "Ohio Rizz": {
+    "name": "Ohio Rizz"
+  }
+}

@@ -1,0 +1,16 @@
+# Python
+backend/venv/
+backend/__pycache__/
+backend/*.pyc
+backend/profiles.json
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/dist-electron/
+
+# Divers
+.env
+*.log
+.DS_Store
+Thumbs.db

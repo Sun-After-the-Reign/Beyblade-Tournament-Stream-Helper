@@ -1,0 +1,151 @@
+:root {
+  --card: #ffffff;
+  --surface: #f5f5f5;
+  --border: rgba(0,0,0,0.12);
+  --text-primary: #111;
+  --text-secondary: #666;
+  --text-tertiary: #aaa;
+  --bg: #f0f0f0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card: #1e1e24;
+    --surface: #2a2a32;
+    --border: rgba(255,255,255,0.1);
+    --text-primary: #f0f0f0;
+    --text-secondary: #999;
+    --text-tertiary: #555;
+    --bg: #141418;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); font-family: system-ui, sans-serif; }
+
+.app-shell { padding: 1rem; max-width: 1200px; margin: 0 auto; }
+
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem; padding-bottom: 0.75rem;
+  border-bottom: 0.5px solid var(--border);
+}
+.header-left { display: flex; align-items: center; gap: 10px; }
+.logo-circle {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #c0392b; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 500; font-size: 13px;
+}
+.app-header h1 { font-size: 15px; font-weight: 500; color: var(--text-primary); }
+.app-header span { font-size: 12px; color: var(--text-secondary); }
+.header-right { display: flex; align-items: center; gap: 8px; }
+
+.phase-badge {
+  font-size: 11px; padding: 4px 10px; border-radius: 8px;
+  background: #f59e0b22; color: #d97706;
+}
+.status-pill {
+  font-size: 12px; padding: 4px 10px; border-radius: 8px;
+  display: flex; align-items: center; gap: 5px;
+}
+.status-pill.online { background: #16a34a22; color: #16a34a; }
+.status-pill.offline { background: #ef444422; color: #ef4444; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.alert {
+  background: #ef444411; border: 0.5px solid #ef444444;
+  border-radius: 8px; padding: 10px 14px;
+  font-size: 13px; color: #ef4444; margin-bottom: 1rem;
+}
+.alert code { font-family: monospace; font-size: 12px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+.action-bar { display: flex; gap: 8px; margin-top: 4px; }
+.action-bar button {
+  flex: 1; padding: 8px; border-radius: 8px;
+  cursor: pointer; font-size: 13px; font-weight: 500;
+  border: 0.5px solid; transition: opacity 0.15s;
+}
+.btn-primary { background: #3b82f611; color: #3b82f6; border-color: #3b82f644; }
+.btn-danger { background: transparent; color: #ef4444; border-color: #ef444444; }
+.btn-primary:hover, .btn-danger:hover { opacity: 0.8; }
+
+.players-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+.p1-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #3b82f6;
+}
+.p2-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #ef4444;
+}
+.btn-swap {
+  font-size: 12px;
+  padding: 5px 14px;
+  border-radius: 8px;
+  border: 0.5px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-swap:hover {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+/* Fix paramètres du tournoi */
+.grid-2 > div {
+  min-width: 0;
+}
+
+select, input[type="text"] {
+  background: var(--surface);
+  color: var(--text-primary);
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 13px;
+  width: 100%;
+  outline: none;
+}
+
+select:focus, input[type="text"]:focus {
+  border-color: var(--text-secondary);
+}
+
+option {
+  background: var(--card);
+  color: var(--text-primary);
+}
+
+.ts-card {
+  background: var(--card);
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+}
+.ts-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+.ts-field {
+  margin-bottom: 10px;
+}
+.ts-field label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 4px;
+}

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>BeyX Scoreboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: transparent;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    /* ── SCORE HEXAGONE ── */
+    .hex-wrap {
+      position: absolute;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .hex-wrap.left  { left: 40px; }
+    .hex-wrap.right { right: 40px; }
+
+    .hex {
+      width: 80px; height: 80px;
+      background: rgba(10,10,15,0.90);
+      border: 2px solid rgba(255,255,255,0.18);
+      clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hex-score {
+      font-size: 38px; font-weight: 700; line-height: 1;
+    }
+    .hex-score.p1 { color: #60a5fa; }
+    .hex-score.p2 { color: #f87171; }
+    .hex-score.winner { color: #fbbf24; }
+
+    /* ── BANNIÈRE NOM ── */
+    .name-banner {
+      position: absolute;
+      top: 30px;
+      background: rgba(10,10,15,0.90);
+      border: 1.5px solid rgba(255,255,255,0.14);
+      padding: 6px 22px 6px 16px;
+      font-size: 20px; font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .name-banner.left  { left: 140px; clip-path: polygon(0 0, 100% 0, 94% 100%, 0 100%); color: #60a5fa; }
+    .name-banner.right { right: 140px; clip-path: polygon(6% 0, 100% 0, 100% 100%, 0 100%); color: #f87171; text-align: right; }
+
+    /* ── CENTRE ── */
+    .center-block {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .phase-pill {
+      background: rgba(10,10,15,0.90);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 4px;
+      padding: 3px 16px;
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+    .phase-pill span { color: rgba(255,255,255,0.85); }
+
+    /* ── ROUND ── */
+    .round-block {
+      position: absolute;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10,10,15,0.90);
+      border: 1.5px solid rgba(255,255,255,0.14);
+      border-radius: 6px;
+      padding: 4px 20px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      white-space: nowrap;
+    }
+    .round-block span { color: rgba(255,255,255,0.9); font-size: 16px; }
+
+    /* ── COLONNE TOUPIE ── */
+    .bey-column {
+      position: absolute;
+      top: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      opacity: 0;
+      transition: opacity 0.4s;
+      max-width: 340px;
+    }
+    .bey-column.left  { left: 20px; }
+    .bey-column.right { right: 20px; }
+    .bey-column.visible { opacity: 1; }
+
+    .bey-label {
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 6px;
+    }
+
+    /* Bloc principal : colonne verticale */
+    .piece-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* Rangée horizontale des blades */
+    .blade-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Flèche horizontale entre blades */
+    .arrow-right {
+      color: rgba(255,255,255,0.25);
+      font-size: 20px;
+      line-height: 1;
+      margin: 0 2px;
+    }
+
+    /* Flèche verticale entre rangées */
+    .arrow-down {
+      width: 0; height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 18px solid rgba(255,255,255,0.12);
+      margin: 3px 0;
+    }
+
+    .piece-img-wrap {
+      width: 62px; height: 62px;
+      background: rgba(10,10,15,0.85);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .piece-img-wrap img {
+      width: 54px; height: 54px;
+      object-fit: contain;
+    }
+    .piece-placeholder-block {
+      width: 54px; height: 54px;
+      background: rgba(255,255,255,0.04);
+      border: 1px dashed rgba(255,255,255,0.1);
+      border-radius: 6px;
+    }
+
+    /* Coloration pendant le finish */
+    .bey-column.winning .piece-img-wrap {
+      border-color: rgba(34,197,94,0.7);
+      box-shadow: 0 0 12px rgba(34,197,94,0.3);
+    }
+    .bey-column.winning .arrow-down,
+    .bey-column.winning .arrow-right { opacity: 0.8; }
+    .bey-column.losing .piece-img-wrap {
+      border-color: rgba(239,68,68,0.7);
+      box-shadow: 0 0 12px rgba(239,68,68,0.3);
+    }
+
+    /* ── TOURNOI NOM ── */
+    .tournament-name {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10,10,15,0.90);
+      border: 1.5px solid rgba(255,255,255,0.14);
+      border-radius: 4px;
+      padding: 5px 20px;
+      font-size: 14px; font-weight: 700;
+      letter-spacing: 0.10em; text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      white-space: nowrap;
+    }
+
+    /* ── WINNER BANNER ── */
+    .winner-banner {
+      position: absolute;
+      top: 170px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10,10,15,0.92);
+      border: 1.5px solid rgba(251,191,36,0.5);
+      border-radius: 6px;
+      padding: 7px 28px;
+      font-size: 17px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: #fbbf24;
+      white-space: nowrap;
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .winner-banner.show { opacity: 1; }
+
+    @keyframes popIn {
+      0%   { transform: scale(1.3); }
+      60%  { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+    .hex-score.pop { animation: popIn 0.3s ease forwards; }
+
+    /* ── FINISH BANNER ── */
+    .finish-banner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 50;
+    }
+    .finish-banner.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .finish-type-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 52px; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      text-shadow: 0 0 30px currentColor;
+      line-height: 1;
+    }
+    .finish-player-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Score hexagone P1 -->
+  <div class="hex-wrap left">
+    <div class="hex"><div class="hex-score p1" id="hex-s1">0</div></div>
+  </div>
+
+  <!-- Score hexagone P2 -->
+  <div class="hex-wrap right">
+    <div class="hex"><div class="hex-score p2" id="hex-s2">0</div></div>
+  </div>
+
+  <!-- Bannière nom P1 -->
+  <div class="name-banner left" id="p1name">Joueur 1</div>
+
+  <!-- Bannière nom P2 -->
+  <div class="name-banner right" id="p2name">Joueur 2</div>
+
+  <!-- Centre : phase + bracket -->
+  <div class="center-block">
+    <div class="phase-pill">
+      <span id="phase">Top 8</span>
+      <span style="color:rgba(255,255,255,0.3)"> · </span>
+      <span id="bracket">WB</span>
+      <span style="color:rgba(255,255,255,0.3)"> · </span>
+      <span id="format-label">Bo3</span>
+    </div>
+  </div>
+
+  <!-- Round -->
+  <div class="round-block">Round <span id="round-number">1</span></div>
+
+  <!-- Colonne toupie P1 -->
+  <div class="bey-column left" id="bey-col-1">
+    <div class="bey-label" id="bey-label-1">1er</div>
+    <div class="piece-block" id="piece-block-1"></div>
+  </div>
+
+  <!-- Colonne toupie P2 -->
+  <div class="bey-column right" id="bey-col-2">
+    <div class="bey-label" id="bey-label-2">1er</div>
+    <div class="piece-block" id="piece-block-2"></div>
+  </div>
+
+  <!-- Nom du tournoi -->
+  <div class="tournament-name" id="tournament-name">Beyblade X Tournament</div>
+
+  <!-- Winner banner -->
+  <div class="winner-banner" id="winnerBanner"></div>
+
+  <!-- Finish banner -->
+  <div class="finish-banner" id="finishBanner">
+    <div class="finish-type-label" id="finishTypeLabel">SPIN FINISH</div>
+    <div class="finish-player-label" id="finishPlayerLabel">Joueur 1</div>
+  </div>
+
+  <script>
+    const WS_URL = 'ws://localhost:8000/ws'
+    const ORDINALS = ['1er', '2ème', '3ème']
+    const FINISH_LABELS = { SF: 'SPIN FINISH', OF: 'OVER FINISH', BF: 'BURST FINISH', XF: 'XTREME FINISH' }
+    const FINISH_COLORS = { SF: '#22c55e', OF: '#3b82f6', BF: '#a855f7', XF: '#ef4444' }
+
+    let prevScore1 = 0, prevScore2 = 0
+    let prevFinishId = 0
+    let finishTimer = null
+    let beyDb = { blades: [], ratchets: [], bits: [] }
+
+    fetch('http://localhost:8000/beyblades')
+      .then(r => r.json())
+      .then(db => { beyDb = db })
+      .catch(console.error)
+
+    function findImage(list, name) {
+      if (!name) return ''
+      const item = list.find(i => i.name === name)
+      return item?.image || ''
+    }
+
+    function imgWrap(imgUrl, name) {
+      return imgUrl
+        ? `<div class="piece-img-wrap"><img src="${imgUrl}" alt="${name}" onerror="this.parentElement.innerHTML='<div class=piece-placeholder-block></div>'"></div>`
+        : `<div class="piece-img-wrap"><div class="piece-placeholder-block"></div></div>`
+    }
+
+    function updateBeyColumn(player, deck, currentBeyIndex) {
+      const col = document.getElementById(`bey-col-${player}`)
+      const label = document.getElementById(`bey-label-${player}`)
+      const block = document.getElementById(`piece-block-${player}`)
+      const bey = deck[currentBeyIndex]
+
+      if (!bey) { col.classList.remove('visible'); return }
+
+      const hasAny = bey.blade || bey.ratchet || bey.bit || bey.lock_chip || bey.over_blade || bey.metal_blade
+      col.classList.toggle('visible', !!hasAny)
+      label.textContent = ORDINALS[currentBeyIndex] || `${currentBeyIndex + 1}`
+
+      // Détermine le type de combo
+      const bladeInfo = beyDb.blades.find(b => b.name === bey.blade)
+      const cxType = bladeInfo?.cx_type || 'NO'
+      const isCX  = cxType === 'MAIN'
+      const isCXE = !!(bey.over_blade || bey.metal_blade)
+
+      // ── Construit la rangée horizontale des blades ──
+      let bladeItems = []
+
+      if (isCXE) {
+        // [Lock] › [Over] › [Metal] › [Assist]
+        if (bey.lock_chip)    bladeItems.push({ list: 'blades', name: bey.lock_chip })
+        if (bey.over_blade)   bladeItems.push({ list: 'blades', name: bey.over_blade })
+        if (bey.metal_blade)  bladeItems.push({ list: 'blades', name: bey.metal_blade })
+        if (bey.assist_blade) bladeItems.push({ list: 'blades', name: bey.assist_blade })
+      } else if (isCX) {
+        // [Lock] › [Main] › [Assist]
+        if (bey.lock_chip)    bladeItems.push({ list: 'blades', name: bey.lock_chip })
+        if (bey.blade)        bladeItems.push({ list: 'blades', name: bey.blade })
+        if (bey.assist_blade) bladeItems.push({ list: 'blades', name: bey.assist_blade })
+      } else {
+        // [Blade]
+        if (bey.blade) bladeItems.push({ list: 'blades', name: bey.blade })
+      }
+
+      // Rangée horizontale
+      const bladeRowHtml = bladeItems.length > 0
+        ? `<div class="blade-row">${
+            bladeItems.map((b, idx) => {
+              const url = findImage(beyDb.blades, b.name)
+              return imgWrap(url, b.name) +
+                (idx < bladeItems.length - 1 ? '<span class="arrow-right">›</span>' : '')
+            }).join('')
+          }</div>`
+        : ''
+
+      // Vérifie si le bit ou le blade n'utilise pas de ratchet
+      const bitInfo   = beyDb.bits.find(b => b.name === bey.bit)
+      const bladeInfo2 = beyDb.blades.find(b => b.name === bey.blade)
+      const noRatchet = !!(bitInfo?.no_ratchet || bladeInfo2?.no_ratchet)
+
+      // ── Ratchet (flèche bas + image) — masqué si no_ratchet ──
+      const ratchetHtml = (bey.ratchet && !noRatchet)
+        ? `<div class="arrow-down"></div>${imgWrap(findImage(beyDb.ratchets, bey.ratchet), bey.ratchet)}`
+        : ''
+
+      // ── Bit (flèche bas + image) ──
+      const bitHtml = bey.bit
+        ? `<div class="arrow-down"></div>${imgWrap(findImage(beyDb.bits, bey.bit), bey.bit)}`
+        : ''
+
+      block.innerHTML = bladeRowHtml + ratchetHtml + bitHtml
+      // Positionne la colonne selon le type de combo
+      if (player === 1) {
+        col.style.left = (isCX || isCXE) ? '20px' : '49px'
+      } else {
+        col.style.right = (isCX || isCXE) ? '20px' : '49px'
+      }
+    }
+
+    function showFinish(finish, state) {
+      if (finishTimer) clearTimeout(finishTimer)
+
+      const banner    = document.getElementById('finishBanner')
+      const typeLabel = document.getElementById('finishTypeLabel')
+      const playerLabel = document.getElementById('finishPlayerLabel')
+      const col1 = document.getElementById('bey-col-1')
+      const col2 = document.getElementById('bey-col-2')
+      const hexS1 = document.getElementById('hex-s1')
+      const hexS2 = document.getElementById('hex-s2')
+
+      const winnerName = finish.player === 1 ? state.player1.name : state.player2.name
+      const color = FINISH_COLORS[finish.finish_type] || '#fff'
+      const label = FINISH_LABELS[finish.finish_type] || finish.finish_type
+
+      const oldScore1 = finish.player === 1 ? state.score1 - finish.points : state.score1
+      const oldScore2 = finish.player === 2 ? state.score2 - finish.points : state.score2
+
+      if (hexS1) hexS1.innerHTML = `${Math.max(0,oldScore1)}<span style="font-size:18px;color:#22c55e;margin-left:2px">+${finish.player===1?finish.points:0}</span>`
+      if (hexS2) hexS2.innerHTML = `${Math.max(0,oldScore2)}<span style="font-size:18px;color:#22c55e;margin-left:2px">+${finish.player===2?finish.points:0}</span>`
+
+      col1.classList.remove('winning','losing')
+      col2.classList.remove('winning','losing')
+      col1.classList.add(finish.player === 1 ? 'winning' : 'losing')
+      col2.classList.add(finish.player === 2 ? 'winning' : 'losing')
+
+      typeLabel.textContent = label
+      typeLabel.style.color = color
+      playerLabel.textContent = winnerName
+      banner.classList.add('show')
+
+      finishTimer = setTimeout(() => {
+        banner.classList.remove('show')
+        col1.classList.remove('winning','losing')
+        col2.classList.remove('winning','losing')
+        if (hexS1) hexS1.textContent = state.score1
+        if (hexS2) hexS2.textContent = state.score2
+        finishTimer = null
+        fetch('http://localhost:8000/advance-round', { method: 'POST' }).catch(console.error)
+      }, 4000)
+    }
+
+    function popScore(id) {
+      const el = document.getElementById(id)
+      if (!el) return
+      el.classList.remove('pop')
+      void el.offsetWidth
+      el.classList.add('pop')
+    }
+
+    function render(state) {
+      const winAt = state.win_at || 4
+
+      document.getElementById('p1name').textContent = state.player1.name || 'Joueur 1'
+      document.getElementById('p2name').textContent = state.player2.name || 'Joueur 2'
+      document.getElementById('phase').textContent  = state.phase || ''
+      document.getElementById('bracket').textContent = state.bracket || ''
+
+      const tn = document.getElementById('tournament-name')
+      if (tn) tn.textContent = state.tournament_name || 'Beyblade X Tournament'
+
+      const formatEl = document.getElementById('format-label')
+      if (formatEl) formatEl.textContent = `Bo${state.format||3} · Premier à ${winAt} pts`
+
+      const roundEl = document.getElementById('round-number')
+      if (roundEl) roundEl.textContent = state.round_number || 1
+
+      const hexS1 = document.getElementById('hex-s1')
+      const hexS2 = document.getElementById('hex-s2')
+
+      // Finish
+      const finish = state.last_finish
+      if (finish && finish.finish_id > 0 && finish.finish_id !== prevFinishId) {
+        prevFinishId = finish.finish_id
+        showFinish(finish, state)
+      } else if (!finishTimer) {
+        if (hexS1) hexS1.textContent = state.score1
+        if (hexS2) hexS2.textContent = state.score2
+      }
+
+      prevScore1 = state.score1
+      prevScore2 = state.score2
+
+      const p1Won = state.score1 >= winAt
+      const p2Won = state.score2 >= winAt
+      if (hexS1) hexS1.classList.toggle('winner', p1Won)
+      if (hexS2) hexS2.classList.toggle('winner', p2Won)
+
+      updateBeyColumn(1, state.player1.deck || [], state.player1.current_bey ?? 0)
+      updateBeyColumn(2, state.player2.deck || [], state.player2.current_bey ?? 0)
+
+      const winBanner = document.getElementById('winnerBanner')
+      if (winBanner) {
+        if (p1Won || p2Won) {
+          winBanner.textContent = `🏆 ${p1Won ? state.player1.name : state.player2.name} remporte le set !`
+          winBanner.classList.add('show')
+        } else {
+          winBanner.classList.remove('show')
+        }
+      }
+    }
+
+    function connect() {
+      const ws = new WebSocket(WS_URL)
+      ws.onmessage = e => { try { render(JSON.parse(e.data)) } catch(err) { console.error(err) } }
+      ws.onclose = () => setTimeout(connect, 2000)
+      ws.onerror = () => ws.close()
+    }
+    connect()
+  </script>
+</body>
+</html>
