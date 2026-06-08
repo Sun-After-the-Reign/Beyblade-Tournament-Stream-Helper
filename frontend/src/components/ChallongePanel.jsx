@@ -29,9 +29,13 @@ export default function ChallongePanel() {
 
   async function fetchMatchesForStation(station) {
     try {
-      let url = station
-        ? `${API_URL}/challonge/matches/station/${station.id}`
-        : `${API_URL}/challonge/matches`
+      let url
+      if (station) {
+        url = `${API_URL}/challonge/matches/station/${station.id}`
+      } else {
+        // Sans filtre de station : charge tous les matchs avec station assignée
+        url = `${API_URL}/challonge/matches/assigned`
+      }
       const res = await fetch(url)
       const data = await res.json()
 
@@ -265,7 +269,27 @@ export default function ChallongePanel() {
                 <div style={styles.matchInfo}>
                   <div style={styles.matchRound}>
                     {m._tag === 'in_progress' && <span style={styles.inProgressBadge}>● En cours</span>}
-                    {m.round_name}
+                    <span style={{
+                      color: m.bracket_type === 'WB' ? '#60a5fa' :
+                            m.bracket_type === 'LB' ? '#f87171' : '#fbbf24',
+                      fontWeight: 600,
+                    }}>
+                      {m.phase_name}
+                    </span>
+                    {m.station_name && (
+                      <span style={{
+                        fontSize: 10,
+                        padding: '1px 6px',
+                        borderRadius: 4,
+                        background: m.station_is_stream
+                          ? 'rgba(168,85,247,0.15)'
+                          : 'rgba(255,255,255,0.06)',
+                        color: m.station_is_stream ? '#a855f7' : 'var(--text-tertiary)',
+                        border: `0.5px solid ${m.station_is_stream ? 'rgba(168,85,247,0.4)' : 'var(--border)'}`,
+                      }}>
+                        {m.station_is_stream ? '📡 ' : ''}{m.station_name}
+                      </span>
+                    )}
                   </div>
                   <div style={styles.matchPlayers}>
                     <span style={{ color: '#60a5fa', fontWeight: 500 }}>{m.player1_name}</span>

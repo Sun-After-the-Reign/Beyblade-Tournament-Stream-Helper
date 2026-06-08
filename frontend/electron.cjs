@@ -1,30 +1,33 @@
 const { app, BrowserWindow } = require('electron')
+const { spawn, exec } = require('child_process')
 const path = require('path')
 
+let mainWindow
+
 function createWindow() {
-  const win = new BrowserWindow({
+  mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
-    minWidth: 1024,
-    minHeight: 600,
-    title: 'Beyblade X Stream Helper',
-    webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true,
-    }
+    webPreferences: { nodeIntegration: false, contextIsolation: true }
   })
 
-  // En dev : charge Vite. En prod : charge le build
   if (process.env.NODE_ENV === 'development') {
-    win.loadURL('http://localhost:5173')
-    win.webContents.openDevTools()
+    mainWindow.loadURL('http://localhost:5173')
   } else {
-    win.loadFile(path.join(__dirname, 'dist/index.html'))
+    mainWindow.loadFile(path.join(__dirname, 'dist/index.html'))
   }
 }
 
 app.whenReady().then(createWindow)
 
+// Quand toutes les fenêtres sont fermées → tue le backend
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
+  // Tue le processus uvicorn sur le port 8000
+  exec('for /f "tokens=5" %a in (\'netstat -aon ^| findstr :8000\') do taskkill /F /PID %a', 
+    { shell: true },
+    (err) => {
+      if (err) console.error('Erreur arrêt backend:', err)
+    }
+  )
+  app.quit()
 })

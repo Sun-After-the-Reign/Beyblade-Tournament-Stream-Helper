@@ -197,8 +197,6 @@ async def load_profile(profile_name: str, target: dict):
     profile = profiles_db[profile_name]
     player = match_state.player1 if player_num == 1 else match_state.player2
     player.name = profile["name"]
-    from models import Beyblade
-    player.deck = [Beyblade(**b) for b in profile["deck"]]
     player.current_bey = 0
     await manager.broadcast(match_state.model_dump())
     return match_state
@@ -209,10 +207,17 @@ async def challonge_connect(config: ChallongeConfig):
     try:
         challonge_client.set_credentials(config.api_key, config.tournament_url)
         info = challonge_client.get_tournament_info()
-        challonge_client.get_participants()  # précharge le cache
+        challonge_client.get_participants()
+        
+        tournament_name = info.get("name", "")
+        if tournament_name:
+            match_state.tournament_name = tournament_name
+        
+        await manager.broadcast(match_state.model_dump())
+        
         return {
             "status": "ok",
-            "tournament_name": info.get("name", ""),
+            "tournament_name": tournament_name,
             "participants_count": len(challonge_client._participants_cache),
         }
     except Exception as e:
@@ -282,3 +287,30 @@ def challonge_matches_by_station(station_id: int):
         return challonge_client.get_matches_by_station(station_id)
     except Exception as e:
         return {"status": "error", "message": str(e)}
+    
+@app.get("/challonge/matches/assigned")
+def challonge_matches_assigned():
+    if not challonge_client.is_configured():
+        return {"status": "not_configured"}
+    try:
+        return challonge_client.get_matches_with_station()
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+    
+@app.get("/challonge/debug-stations")
+def debug_stations():
+    import challonge as c
+    data = c._get_v2(f"tournaments/{c._tournament_id}/stations.json")
+    return data
+
+@app.get("/challonge/debug-matches")
+def debug_matches():
+    if not challonge_client.is_configured():
+        return {"status": "not_configured"}
+    try:
+        import challonge as c
+        data = c._get(f"tournaments/{c._tournament_id}/matches.json?state=open")
+        # Retourne les 3 premiers matchs bruts pour voir tous les champs
+        return [item.get("match", {}) for item in data[:3]]
+    except Exception as e:
+        return {"error": str(e)}
