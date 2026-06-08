@@ -32,3 +32,13 @@ Double-cliquer sur `start.bat`
 ## OBS
 Ajouter une source **Navigateur** avec l'URL `http://localhost:8000/overlay`
 Dimensions : 1920×1080
+
+## Installation (première fois)
+
+1. Installe [Python 3.11+](https://www.python.org/downloads/)
+2. Installe [Node.js 18+](https://nodejs.org/)
+3. Clone le repo : git clone https://github.com/ChadLightX/beyblade-x-tsh.git
+4. Lance `install.bat` (double-clic)
+5. Lance `BeyX TSH.exe`
+
+## Mises à jour
